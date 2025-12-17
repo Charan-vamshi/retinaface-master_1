@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">AI Face Recognition</h1>
+            <p class="hero-subtitle">Advanced facial recognition for office/class attendance</p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="todayCount">0</div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="dbSize">0</div>
+                    <div class="stat-label">People in DB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="unknownCount">0</div>
+                    <div class="stat-label">Unknown Faces</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <div class="feature-card" onclick="toggleCamera()">
+                <div class="feature-icon">📷</div>
+                <h3>Live Camera</h3>
+                <p>Real-time face recognition for attendance</p>
+                <div class="feature-status" id="cameraStatus">Inactive</div>
+            </div>
+
+            <div class="feature-card" onclick="showRecognition()">
+                <div class="feature-icon">👁️</div>
+                <h3>Recognition Results</h3>
+                <p>View live face detection results</p>
+            </div>
+
+            <div class="feature-card" onclick="showFaceManagement()">
+                <div class="feature-icon">👥</div>
+                <h3>Manage People</h3>
+                <p>Add/remove faces from database</p>
+            </div>
+
+            <div class="feature-card" onclick="showAttendance()">
+                <div class="feature-icon">📊</div>
+                <h3>Today's Attendance</h3>
+                <p>View present people and times</p>
+            </div>
+
+            <div class="feature-card" onclick="downloadAttendance()">
+                <div class="feature-icon">💾</div>
+                <h3>Export Report</h3>
+                <p>Download attendance as CSV</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Auto Save</h3>
+                <p>Automatically save unknown faces</p>
+                <div class="feature-status active">Active</div>
+            </div>
+        </div>
+
+        <!-- Camera Section -->
+        <div id="cameraSection" class="camera-section" style="display: none;">
+            <div class="section-header">
+                <div>
+                    <button class="back-button" onclick="hideCamera()">← Back to Dashboard</button>
+                    <h2>Live Recognition</h2>
+                </div>
+                <button class="close-btn" onclick="hideCamera()">✕</button>
+            </div>
+            
+            <div class="camera-content">
+                <div class="camera-panel">
+                    <div class="camera-feed">
+                        <img id="videoFeed" src="" alt="Camera Feed">
+                    </div>
+                    <div class="camera-controls">
+                        <button id="startBtn" class="btn start-btn">Start Camera</button>
+                        <button id="stopBtn" class="btn stop-btn">Stop Camera</button>
+                    </div>
+                </div>
+                
+                <div class="results-panel">
+                    <h3>Recognition Results</h3>
+                    <div id="resultsContainer" class="results-container">
+                        <div class="no-results">Camera not active</div>
+                    </div>
+                    
+                    <div class="live-stats">
+                        <div class="live-stat">
+                            <span class="stat-label">Present Today:</span>
+                            <span class="stat-value" id="liveTodayCount">0</span>
+                        </div>
+                        <div class="live-stat">
+                            <span class="stat-label">Status:</span>
+                            <span class="stat-value" id="liveStatus">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Face Management Section -->
+        <div id="faceManagementSection" class="camera-section" style="display: none;">
+            <div class="section-header">
+                <div>
+                    <button class="back-button" onclick="hideFaceManagement()">← Back to Dashboard</button>
+                    <h2>Manage People Database</h2>
+                </div>
+                <button class="close-btn" onclick="hideFaceManagement()">✕</button>
+            </div>
+            
+            <div class="face-management-content">
+                <!-- Add New Face -->
+                <div class="management-panel">
+                    <h3>Add New Person</h3>
+                    <div class="add-face-form">
+                        <input type="text" id="personName" placeholder="Enter person's name" class="form-input">
+                        <input type="file" id="faceImage" accept="image/*" class="form-input">
+                        <button onclick="addNewFace()" class="btn start-btn">Add Person</button>
+                    </div>
+                    <div id="addFaceMessage" class="message"></div>
+                </div>
+
+                <!-- Existing Faces -->
+                <div class="management-panel">
+                    <h3>Existing People ({<span id="faceCount">0</span>})</h3>
+                    <div id="facesList" class="faces-list">
+                        <div class="no-faces">Loading people...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Section -->
+        <div id="attendanceSection" class="camera-section" style="display: none;">
+            <div class="section-header">
+                <div>
+                    <button class="back-button" onclick="hideAttendance()">← Back to Dashboard</button>
+                    <h2>Today's Attendance</h2>
+                </div>
+                <button class="close-btn" onclick="hideAttendance()">✕</button>
+            </div>
+            
+            <div class="attendance-content">
+                <div class="attendance-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="attendanceCount">0</div>
+                        <div class="stat-label">People Present</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalPeople">0</div>
+                        <div class="stat-label">Total in Database</div>
+                    </div>
+                </div>
+                
+                <div class="attendance-list-container">
+                    <h3>Attendance List</h3>
+                    <div id="attendanceList" class="attendance-list">
+                        <div class="no-attendance">No attendance records for today</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
